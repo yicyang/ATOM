@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs><rect x="0.0" y="0.0" width="1500.0" height="640.0" rx="0" fill="#fbfbf9"/>
+<text x="30.0" y="46.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="24" fill="#111" text-anchor="start" font-weight="bold">Why the SDMA signal counters are zeroed at setup</text>
+<text x="30.0" y="76.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#555" text-anchor="start" font-weight="normal">mori's per-sender counter on the receiver counts the signalled puts that have landed; wait_all spins until (counter - expected) &gt;= 0</text>
+<text x="30.0" y="130.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111" text-anchor="start" font-weight="bold">main: counters as their allocation left them</text>
+<rect x="60.0" y="160.0" width="250.0" height="56.0" rx="5" fill="#dbd9d5"/>
+<text x="185.0" y="186.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="normal">SdmaComm setup</text>
+<text x="185.0" y="200.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#111" text-anchor="middle" font-weight="normal">signal slots allocated, not zeroed</text>
+<rect x="60.0" y="250.0" width="250.0" height="56.0" rx="5" fill="#d64545"/>
+<text x="185.0" y="276.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal">counter = garbage, e.g. 0x4000_0000</text>
+<text x="185.0" y="290.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="normal">on about 1 rank in 3 (MI308X)</text>
+<line x1="185.0" y1="218.0" x2="185.0" y2="246.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="60.0" y="340.0" width="250.0" height="56.0" rx="5" fill="#ec6b35"/>
+<text x="185.0" y="366.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal">wait_all(expected = 1)</text>
+<text x="185.0" y="380.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="normal">garbage - 1 &gt;= 0: passes at once</text>
+<line x1="185.0" y1="308.0" x2="185.0" y2="336.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="60.0" y="430.0" width="250.0" height="56.0" rx="5" fill="#d64545"/>
+<text x="185.0" y="462.6" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal">readers run before the rows land</text>
+<line x1="185.0" y1="398.0" x2="185.0" y2="426.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="340.0" y="395.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#d64545" text-anchor="start" font-weight="normal" font-style="italic">negative garbage: the first wait never passes (hang)</text>
+<text x="340.0" y="485.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#d64545" text-anchor="start" font-weight="normal" font-style="italic">2-GPU repro: 2.8M-3.3M wrong of 5.5M rows checked per rank</text>
+<text x="760.0" y="130.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="18" fill="#111" text-anchor="start" font-weight="bold">this PR: SdmaCollectives zeroes them before the setup agreement</text>
+<rect x="790.0" y="160.0" width="250.0" height="56.0" rx="5" fill="#dbd9d5"/>
+<text x="915.0" y="186.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="normal">SdmaComm setup</text>
+<text x="915.0" y="200.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#111" text-anchor="middle" font-weight="normal">signal slots allocated</text>
+<rect x="790.0" y="250.0" width="250.0" height="56.0" rx="5" fill="#f2c14e"/>
+<text x="915.0" y="276.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="normal">reset_all: counters = 0</text>
+<text x="915.0" y="290.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#111" text-anchor="middle" font-weight="normal">this rank's, one thread per peer</text>
+<line x1="915.0" y1="218.0" x2="915.0" y2="246.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="790.0" y="340.0" width="250.0" height="56.0" rx="5" fill="#dbd9d5"/>
+<text x="915.0" y="366.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#111" text-anchor="middle" font-weight="normal">synchronize + group_agree</text>
+<text x="915.0" y="380.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#111" text-anchor="middle" font-weight="normal">no peer has posted a put yet</text>
+<line x1="915.0" y1="308.0" x2="915.0" y2="336.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="790.0" y="430.0" width="250.0" height="56.0" rx="5" fill="#ec6b35"/>
+<text x="915.0" y="456.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="normal">wait_all(expected = n)</text>
+<text x="915.0" y="470.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#fff" text-anchor="middle" font-weight="normal">passes only after the n-th put landed</text>
+<line x1="915.0" y1="398.0" x2="915.0" y2="426.0" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1070.0" y="288.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal">inside the setup's try: a failure</text>
+<text x="1070.0" y="306.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal">falls back to RCCL on every rank</text>
+<text x="1070.0" y="485.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13" fill="#1bb07a" text-anchor="start" font-weight="normal" font-style="italic">same repro: 0 wrong rows</text>
+<text x="30.0" y="575.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#111" text-anchor="start" font-weight="normal">Test: the transport test (2 and 4 GPUs) first sets the counters to 0x4000_0000; without the reset it fails at once</text>
+<text x="30.0" y="600.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15" fill="#111" text-anchor="start" font-weight="normal">(all-gather mismatches from step 1, reduce-scatter rel err 0.65-1.09).</text></svg>
